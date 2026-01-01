@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آموزش تعاملی چرخه آب - کلاس سوم</title>
+    <style>
+        :root {
+            --primary-blue: #3498db;
+            --dark-blue: #2980b9;
+            --sun-yellow: #f1c40f;
+            --cloud-white: #ecf0f1;
+            --grass-green: #2ecc71;
+            --text-color: #2c3e50;
+        }
+
+        @font-face {
+            font-family: 'Tahoma';
+        }
+
+        body {
+            font-family: 'Tahoma', sans-serif;
+            background-color: #e0f7fa;
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 95%;
+            background: white;
+            margin: 20px auto;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        header {
+            background-color: var(--primary-blue);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* Animation Area */
+        #animation-viewport {
+            height: 350px;
+            background: linear-gradient(to bottom, #87ceeb 0%, #e0f7fa 100%);
+            position: relative;
+            overflow: hidden;
+            border-bottom: 5px solid var(--grass-green);
+        }
+
+        .sun {
+            width: 60px;
+            height: 60px;
+            background: var(--sun-yellow);
+            border-radius: 50%;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            box-shadow: 0 0 30px var(--sun-yellow);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 20px var(--sun-yellow); }
+            50% { transform: scale(1.1); box-shadow: 0 0 40px var(--sun-yellow); }
+            100% { transform: scale(1); box-shadow: 0 0 20px var(--sun-yellow); }
+        }
+
+        .water-body {
+            width: 100%;
+            height: 80px;
+            background-color: var(--primary-blue);
+            position: absolute;
+            bottom: 0;
+            z-index: 5;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 70px;
+            width: 100%;
+            height: 20px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%233498db" d="M0,160L48,176C96,192,192,224,288,224C384,224,480,192,576,165.3C672,139,768,117,864,128C960,139,1056,181,1152,197.3C1248,213,1344,203,1392,197.3L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-size: 1440px 100px;
+            animation: waveAnim 5s linear infinite;
+        }
+
+        @keyframes waveAnim {
+            0% { background-position-x: 0; }
+            100% { background-position-x: 1440px; }
+        }
+
+        /* Cloud */
+        .cloud {
+            width: 100px;
+            height: 40px;
+            background: var(--cloud-white);
+            border-radius: 50px;
+            position: absolute;
+            top: 60px;
+            left: -120px;
+            transition: all 1s ease;
+            opacity: 0;
+        }
+        .cloud::after, .cloud::before {
+            content: '';
+            position: absolute;
+            background: var(--cloud-white);
+            border-radius: 50%;
+        }
+        .cloud::after { width: 50px; height: 50px; top: -25px; left: 15px; }
+        .cloud::before { width: 40px; height: 40px; top: -15px; left: 45px; }
+
+        .cloud.active { left: 100px; opacity: 1; }
+        .cloud.dark { background: #95a5a6; }
+        .cloud.dark::after, .cloud.dark::before { background: #95a5a6; }
+
+        /* Evaporation Steam */
+        .steam {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 50%;
+            bottom: 80px;
+            opacity: 0;
+        }
+
+        @keyframes rise {
+            0% { transform: translateY(0); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-200px); opacity: 0; }
+        }
+
+        /* Rain */
+        .rain-drop {
+            position: absolute;
+            width: 2px;
+            height: 10px;
+            background: var(--primary-blue);
+            top: 100px;
+            opacity: 0;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(200px); opacity: 0; }
+        }
+
+        /* UI Elements */
+        .controls {
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: #f9f9f9;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 50px;
+            background-color: var(--primary-blue);
+            color: white;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 16px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 var(--dark-blue);
+        }
+
+        button:hover { background-color: var(--dark-blue); transform: translateY(-2px); }
+        button:active { transform: translateY(2px); box-shadow: none; }
+        button.secondary { background-color: #9b59b6; box-shadow: 0 4px 0 #8e44ad; }
+
+        #description {
+            padding: 20px;
+            text-align: center;
+            font-size: 18px;
+            min-height: 60px;
+            line-height: 1.6;
+        }
+
+        /* Quiz Section */
+        #quiz-container {
+            display: none;
+            padding: 20px;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .quiz-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid var(--primary-blue);
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background: white;
+            color: var(--text-color);
+            border: 2px solid #ddd;
+            box-shadow: none;
+            border-radius: 10px;
+        }
+        .option-btn:hover { background: #f0f0f0; border-color: var(--primary-blue); }
+
+        /* Result Section */
+        #result-screen {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .stars {
+            font-size: 40px;
+            color: #ddd;
+            margin: 20px 0;
+        }
+        .star.filled { color: var(--sun-yellow); }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 600px) {
+            .options { grid-template-columns: 1fr; }
+            button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>💧 سفر هیجان‌انگیز قطره آب</h1>
+        <p>بیا با هم یاد بگیریم آب چطوری در طبیعت می‌چرخه!</p>
+    </header>
+
+    <!-- Interactive Lesson -->
+    <div id="lesson-section">
+        <div id="animation-viewport">
+            <div class="sun"></div>
+            <div id="clouds-container">
+                <div id="cloud1" class="cloud"></div>
+                <div id="cloud2" class="cloud" style="top: 100px; transition-delay: 0.5s;"></div>
+            </div>
+            <div id="steam-container"></div>
+            <div id="rain-container"></div>
+            <div class="wave"></div>
+            <div class="water-body"></div>
+        </div>
+
+        <div id="description">
+            برای شروع، روی دکمه <b>"مرحله ۱: تبخیر"</b> کلیک کن!
+        </div>
+
+        <div class="controls">
+            <button onclick="stepEvaporation()">۱. تبخیر</button>
+            <button onclick="stepCondensation()">۲. تشکیل ابر</button>
+            <button onclick="stepPrecipitation()">۳. بارش</button>
+            <button class="secondary" onclick="startQuiz()">شروع مسابقه! 🏆</button>
+        </div>
+    </div>
+
+    <!-- Quiz Section -->
+    <div id="quiz-container">
+        <div class="quiz-card">
+            <h3 id="question-text">سؤال اینجا قرار می‌گیرد</h3>
+            <div id="quiz-progress" style="font-size: 14px; margin-bottom: 10px; color: #7f8c8d;"></div>
+            <div class="options" id="options-container">
+                <!-- Options injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen">
+        <h2>آفرین قهرمان! 🎉</h2>
+        <p>تو درس چرخه آب رو تموم کردی.</p>
+        <div class="stars" id="star-rating">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <p id="score-text"></p>
+        <button onclick="resetApp()">شروع دوباره از اول 🔄</button>
+    </div>
+</div>
+
+<script>
+    // --- AUDIO SYSTEM (Web Audio API) ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playBeep(frequency, duration, type = 'sine') {
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+        
+        gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + duration);
+    }
+
+    function playSuccessSound() {
+        playBeep(523.25, 0.1); // C5
+        setTimeout(() => playBeep(659.25, 0.15), 100); // E5
+        setTimeout(() => playBeep(783.99, 0.3), 250); // G5
+    }
+
+    function playWrongSound() {
+        playBeep(220, 0.3, 'sawtooth'); // A3 low buzz
+    }
+
+    // --- ANIMATION LOGIC ---
+    const steamContainer = document.getElementById('steam-container');
+    const rainContainer = document.getElementById('rain-container');
+    const desc = document.getElementById('description');
+    const clouds = [document.getElementById('cloud1'), document.getElementById('cloud2')];
+
+    function clearAnimations() {
+        steamContainer.innerHTML = '';
+        rainContainer.innerHTML = '';
+        clouds.forEach(c => {
+            c.classList.remove('active');
+            c.classList.remove('dark');
+        });
+    }
+
+    function stepEvaporation() {
+        clearAnimations();
+        desc.innerHTML = "<b>تبخیر:</b> خورشید به آب دریا می‌تابد و آن را گرم می‌کند. آب تبدیل به بخار شده و به سمت بالا می‌رود.";
+        
+        // Create rising steam particles
+        for(let i=0; i<15; i++) {
+            setTimeout(() => {
+                const steam = document.createElement('div');
+                steam.className = 'steam';
+                steam.style.left = Math.random() * 100 + '%';
+                steam.style.animation = `rise ${2 + Math.random()}s infinite`;
+                steamContainer.appendChild(steam);
+            }, i * 200);
+        }
+        playBeep(400, 0.1);
+    }
+
+    function stepCondensation() {
+        clearAnimations();
+        desc.innerHTML = "<b>میعان:</b> بخار آب در آسمان سرد می‌شود و ذره‌های ریز آب کنار هم جمع می‌شوند و <b>ابر</b> درست می‌کنند.";
+        clouds.forEach(c => c.classList.add('active'));
+        playBeep(500, 0.1);
+    }
+
+    function stepPrecipitation() {
+        clearAnimations();
+        desc.innerHTML = "<b>بارش:</b> وقتی ابرها خیلی سنگین و سرد شوند، آب به شکل <b>باران یا برف</b> دوباره به زمین برمی‌گردد.";
+        clouds.forEach(c => {
+            c.classList.add('active');
+            c.classList.add('dark');
+        });
+
+        // Create rain drops
+        for(let i=0; i<30; i++) {
+            const drop = document.createElement('div');
+            drop.className = 'rain-drop';
+            drop.style.left = (20 + Math.random() * 60) + '%';
+            drop.style.animation = `fall ${0.5 + Math.random() * 0.5}s infinite`;
+            drop.style.animationDelay = Math.random() + 's';
+            rainContainer.appendChild(drop);
+        }
+        playBeep(300, 0.1);
+    }
+
+    // --- QUIZ LOGIC ---
+    const questions = [
+        {
+            q: "چه چیزی باعث گرم شدن آب دریا و تبخیر آن می‌شود؟",
+            options: ["باد", "ماه", "خورشید", "ماهی‌ها"],
+            correct: 2
+        },
+        {
+            q: "وقتی بخار آب در آسمان سرد می‌شود، چه چیزی تشکیل می‌شود؟",
+            options: ["ابر", "خاک", "آتش", "سنگ"],
+            correct: 0
+        },
+        {
+            q: "به بالا رفتن آب به شکل بخار چه می‌گویند؟",
+            options: ["بارش", "تبخیر", "میعان", "ذوب شدن"],
+            correct: 1
+        },
+        {
+            q: "اگر هوا خیلی خیلی سرد باشد، بارش به چه شکلی است؟",
+            options: ["آب جوش", "دود", "برف و تگرگ", "فقط باران"],
+            correct: 2
+        },
+        {
+            q: "آب‌های باران در نهایت کجا جمع می‌شوند؟",
+            options: ["توی جیب ما", "دریاها و رودخانه‌ها", "توی خورشید", "بالای درخت‌ها"],
+            correct: 1
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function startQuiz() {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        document.getElementById('lesson-section').style.display = 'none';
+        document.getElementById('quiz-container').style.display = 'block';
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questions[currentQuestion];
+        document.getElementById('question-text').innerText = q.q;
+        document.getElementById('quiz-progress').innerText = `سؤال ${currentQuestion + 1} از ${questions.length}`;
+        
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+        
+        q.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(index);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(index) {
+        if (index === questions[currentQuestion].correct) {
+            score++;
+            playSuccessSound();
+            showFeedback(true);
+        } else {
+            playWrongSound();
+            showFeedback(false);
+        }
+    }
+
+    function showFeedback(isCorrect) {
+        const container = document.getElementById('options-container');
+        container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 20px; font-weight: bold; color: ${isCorrect ? 'green' : 'red'}">
+            ${isCorrect ? 'آفرین! درست بود ✅' : 'ای وای! اشتباه بود ❌'}
+        </div>`;
+        
+        setTimeout(() => {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }, 1500);
+    }
+
+    function showResult() {
+        document.getElementById('quiz-container').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        
+        document.getElementById('score-text').innerText = `تو به ${score} سؤال از ${questions.length} سؤال پاسخ درست دادی!`;
+        
+        const stars = document.querySelectorAll('.star');
+        // Simple logic: score = stars (1 to 5)
+        let starCount = score; 
+        if(score === 0) starCount = 1; // Minimum 1 star for effort
+        
+        for(let i=0; i < starCount; i++) {
+            stars[i].classList.add('filled');
+        }
+    }
+
+    function resetApp() {
+        score = 0;
+        currentQuestion = 0;
+        document.getElementById('result-screen').style.display = 'none';
+        document.getElementById('lesson-section').style.display = 'block';
+        document.querySelectorAll('.star').forEach(s => s.classList.remove('filled'));
+        clearAnimations();
+        desc.innerHTML = "برای شروع، روی دکمه <b>\"مرحله ۱: تبخیر\"</b> کلیک کن!";
+    }
+
+</script>
+
+</body>
+</html>
